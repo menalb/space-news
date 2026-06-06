@@ -398,3 +398,9 @@ FodyWeavers.xsd
 *.sln.iml
 /src/SpaceNews.Lambda/.aws-sam
 /src/SpaceNews.Lambda/Properties/launchSettings.json
+
+
+.DS_Store
+/.aws-sam/*
+src/*/.aws-sam/*
+.idea.*

@@ -1,6 +1,7 @@
 using Amazon.Lambda.Core;
 using AWS.Lambda.Powertools.Logging;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using SpaceNews.Scraper;
 
 // Assembly attribute to enable the Lambda function's JSON input to be converted into a .NET class.
@@ -45,13 +46,16 @@ public class ScraperFunction
         var youTubeAPIKey = Environment.GetEnvironmentVariable("YOUTUBE_API_KEY")
             ?? throw new ArgumentNullException("YOUTUBE_API_KEY");
 
-        var _logger = Logger.Create<SpaceNewsProcessor>();
-        
+        serviceCollection.AddLogging(s => s.AddPowertoolsLogger(config =>
+            {
+                config.Service = "TestService";
+                config.LoggerOutputCase = LoggerOutputCase.PascalCase;
+            }));
         serviceCollection.AddSingleton<HttpClient>(new HttpClient());
-        serviceCollection.AddSingleton<IFeedReader>(c=>new FeedReader(c.GetRequiredService<HttpClient>()));
+        serviceCollection.AddSingleton<IFeedReader>(c => new FeedReader(c.GetRequiredService<HttpClient>()));
         serviceCollection.AddSingleton<IVideoReader>(c => new YouTubeVideoReader(c.GetRequiredService<HttpClient>(), youTubeAPIKey));
 
-        serviceCollection.AddSingleton<ISpaceNewsProcessor>(c=> new SpaceNewsProcessor(connectionString, c.GetRequiredService<IFeedReader>(), c.GetRequiredService<IVideoReader>(),_logger));
+        serviceCollection.AddSingleton<ISpaceNewsProcessor>(c => new SpaceNewsProcessor(connectionString, c.GetRequiredService<IFeedReader>(), c.GetRequiredService<IVideoReader>(), c.GetRequiredService<ILogger<SpaceNewsProcessor>>()));
 
         return serviceCollection.BuildServiceProvider();
     }
