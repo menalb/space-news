@@ -1,5 +1,7 @@
 ﻿using Amazon.Lambda.Core;
+using AWS.Lambda.Powertools.Logging;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.SemanticKernel;
 using MongoDB.Driver;
 using SpaceNews.Summary;
@@ -39,11 +41,16 @@ public class SummaryFunction
         var apiKey = Environment.GetEnvironmentVariable("API_KEY")
             ?? throw new ArgumentNullException("API_KEY");
 
+        serviceCollection.AddLogging(s => s.AddPowertoolsLogger(config =>
+                   {
+                       config.Service = "TestService";
+                       config.LoggerOutputCase = LoggerOutputCase.PascalCase;
+                   }));
         serviceCollection.AddOpenAIChatCompletion(modelId, apiKey);
         serviceCollection.AddKernel();
 
         serviceCollection.AddSingleton<IMongoClient>(new MongoClient(connectionString));
-        serviceCollection.AddSingleton<ISummaryGenerator,SummaryGenerator>();
+        serviceCollection.AddSingleton<ISummaryGenerator, SummaryGenerator>();
 
         return serviceCollection.BuildServiceProvider();
     }

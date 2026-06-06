@@ -1,4 +1,5 @@
 using Amazon.Lambda.Core;
+using AWS.Lambda.Powertools.Logging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using SpaceNews.Scraper;
@@ -45,7 +46,11 @@ public class ScraperFunction
         var youTubeAPIKey = Environment.GetEnvironmentVariable("YOUTUBE_API_KEY")
             ?? throw new ArgumentNullException("YOUTUBE_API_KEY");
 
-        serviceCollection.AddLogging();
+        serviceCollection.AddLogging(s => s.AddPowertoolsLogger(config =>
+            {
+                config.Service = "TestService";
+                config.LoggerOutputCase = LoggerOutputCase.PascalCase;
+            }));
         serviceCollection.AddSingleton<HttpClient>(new HttpClient());
         serviceCollection.AddSingleton<IFeedReader>(c => new FeedReader(c.GetRequiredService<HttpClient>()));
         serviceCollection.AddSingleton<IVideoReader>(c => new YouTubeVideoReader(c.GetRequiredService<HttpClient>(), youTubeAPIKey));

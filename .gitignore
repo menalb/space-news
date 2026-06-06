@@ -401,5 +401,6 @@ FodyWeavers.xsd
 
 
 .DS_Store
-.aws-sam/*
+/.aws-sam/*
+src/*/.aws-sam/*
 .idea.*

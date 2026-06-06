@@ -43,7 +43,7 @@ public class SpaceNewsProcessor : ISpaceNewsProcessor
             var entities = feed.Type == "video" && feed.ChannelId is not null
                 ? await _videoReader
                 .GetVideoData(DateTime.UtcNow.AddDays(-10), feed.ChannelId)
-                : await _feedReader.GetFeed(feed.Url);            
+                : await _feedReader.GetFeed(feed.Url);
 
             var embeddedEntries = entities.Select(e => new NewsEntity
             {
@@ -69,6 +69,11 @@ public class SpaceNewsProcessor : ISpaceNewsProcessor
                 var insertedCount = ex.Result.InsertedCount;
                 _logger.LogInformation("Inserted {insertedCount}", insertedCount);
                 _logger.LogWarning("Some documents were skipped due to duplicates.");
+            }
+            catch (Exception)
+            {
+                _logger.LogError(feed.Name);
+                throw;
             }
         }
     }
