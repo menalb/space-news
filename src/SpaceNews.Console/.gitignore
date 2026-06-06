@@ -1,2 +1,13 @@
+# Local environment configuration
 appsettings.json
 appsettings.*.json
+appsettings.development.json
+
+# Build results
+bin/
+obj/
+
+# IDE
+.vs/
+.rider/
+*.user

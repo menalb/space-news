@@ -1,6 +1,7 @@
-﻿AWSTemplateFormatVersion: '2010-09-09'
+﻿AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
-Description: An AWS Serverless Application that uses the ASP.NET Core framework running
+Description:
+  An AWS Serverless Application that uses the ASP.NET Core framework running
   in Amazon Lambda.
 Parameters:
   AllowedOrigin:
@@ -11,8 +12,8 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       Handler: SpaceNews.API
-      Runtime: dotnet8
-      CodeUri: ''
+      Runtime: dotnet10
+      CodeUri: ""
       MemorySize: 512
       Timeout: 30
       Role: null
@@ -42,4 +43,4 @@ Resources:
 Outputs:
   ApiURL:
     Description: API endpoint URL for Prod environment
-    Value: !Sub 'https://${ServerlessHttpApi}.execute-api.${AWS::Region}.amazonaws.com/'
+    Value: !Sub "https://${ServerlessHttpApi}.execute-api.${AWS::Region}.amazonaws.com/"
